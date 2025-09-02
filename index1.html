@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Awards & Recognition</title>
+  <style>
+    :root{
+      --bg:#0b1020;         /* page background */
+      --panel:#121730;      /* card/background panels */
+      --panel-2:#0f1429;    /* darker */
+      --text:#e7ecff;       /* primary text */
+      --muted:#a9b1d6;      /* secondary text */
+      --brand:#7c86ff;      /* accents */
+      --brand-2:#81e6d9;    /* accents 2 */
+      --danger:#ff6b6b;
+      --success:#38d39f;
+      --warning:#f6c76b;
+      --radius:18px;
+      --shadow:0 10px 35px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+      background: radial-gradient(1200px 600px at 10% -10%, rgba(124,134,255,.15), transparent 50%),
+                  radial-gradient(900px 500px at 110% 10%, rgba(129,230,217,.12), transparent 50%),
+                  var(--bg);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    }
+    .container{max-width:1100px; margin:32px auto; padding:0 16px}
+
+    /* Header */
+    .hero{display:grid; gap:16px; grid-template-columns:1fr; align-items:center}
+    .title{font-size:clamp(28px, 5vw, 44px); line-height:1.1; margin:0}
+    .subtitle{color:var(--muted); margin:0}
+    .toolbar{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
+    .btn{background:linear-gradient(135deg, var(--brand), #6fb5ff); border:none; color:#0b0f1c; padding:10px 14px; border-radius:12px; font-weight:700; cursor:pointer; box-shadow:var(--shadow);}
+    .btn.secondary{background:transparent; border:1px solid rgba(255,255,255,.12); color:var(--text)}
+
+    /* Stats */
+    .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:18px}
+    .stat{background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow)}
+    .stat .k{font-size:28px; font-weight:800}
+    .stat .k small{font-size:14px; color:var(--muted)}
+    .stat .label{color:var(--muted); margin-top:4px}
+
+    /* Controls */
+    .controls{display:grid; grid-template-columns:1fr auto; gap:12px; align-items:center; margin:18px 0}
+    .search{display:flex; align-items:center; gap:10px; background:var(--panel); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:10px 12px}
+    .search input{flex:1; background:transparent; border:none; outline:none; color:var(--text); font-size:14px}
+    .select{background:var(--panel); color:var(--text); border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:10px}
+
+    /* Chips */
+    .chips{display:flex; gap:8px; flex-wrap:wrap}
+    .chip{padding:8px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.14); color:var(--text); cursor:pointer; font-size:13px; background:rgba(255,255,255,.04)}
+    .chip.active{background:linear-gradient(135deg, rgba(124,134,255,.25), rgba(129,230,217,.18)); border-color:transparent}
+
+    /* Grid of awards */
+    .grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:16px}
+    @media (max-width: 900px){ .grid{grid-template-columns:repeat(2,1fr)} .stats{grid-template-columns:repeat(2,1fr)} }
+    @media (max-width: 560px){ .grid{grid-template-columns:1fr} .controls{grid-template-columns:1fr} }
+
+    .card{position:relative; background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); display:flex; gap:14px}
+    .card .icon{min-width:46px; height:46px; display:grid; place-items:center; border-radius:12px; background:linear-gradient(135deg, rgba(124,134,255,.2), rgba(129,230,217,.18)); border:1px solid rgba(255,255,255,.15); font-size:20px}
+    .card h3{margin:0 0 4px; font-size:18px}
+    .card .meta{color:var(--muted); font-size:13px; margin-bottom:10px}
+    .badge{display:inline-block; padding:4px 10px; border-radius:999px; font-size:11px; border:1px solid rgba(255,255,255,.2); margin-right:6px}
+    .badge.success{background:rgba(56,211,159,.15)}
+    .badge.warn{background:rgba(246,199,107,.15)}
+    .badge.brand{background:rgba(124,134,255,.18)}
+
+    /* Timeline accent */
+    .card::after{content:""; position:absolute; left:0; top:16px; bottom:16px; width:3px; border-radius:3px; background:linear-gradient(180deg, var(--brand), var(--brand-2))}
+
+    /* Empty state */
+    .empty{padding:28px; text-align:center; background:var(--panel); border:1px dashed rgba(255,255,255,.2); border-radius:var(--radius); color:var(--muted)}
+
+    /* Modal */
+    .modal-backdrop{position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:center; justify-content:center; z-index:50}
+    .modal{width:min(560px, 92vw); background:var(--panel-2); border:1px solid rgba(255,255,255,.1); border-radius:20px; padding:18px}
+    .modal h3{margin:0 0 12px}
+    .row{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    .row .full{grid-column:1/-1}
+    .input{display:flex; flex-direction:column; gap:6px}
+    .input input, .input textarea, .input select{background:#0b0f1c; color:var(--text); border:1px solid rgba(255,255,255,.18); border-radius:12px; padding:10px; font-size:14px}
+    .modal .actions{display:flex; gap:10px; justify-content:flex-end; margin-top:12px}
+
+    /* Print */
+    @media print{
+      body{background:#fff; color:#000}
+      .btn, .toolbar, .controls, .chips{display:none !important}
+      .card, .stat, .empty{box-shadow:none; border-color:#000}
+      .card::after{background:#000}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div>
+        <h1 class="title">🏆 Awards & Recognition</h1>
+        <p class="subtitle">Keep track of academic, cultural, and sports achievements. Search, filter, sort, and print in one place.</p>
+        <div class="toolbar">
+          <button class="btn" id="addBtn">+ Add Award</button>
+          <button class="btn secondary" id="printBtn">Print / Save as PDF</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats" id="stats">
+      <div class="stat"><div class="k" id="countTotal">0</div><div class="label">Total Awards</div></div>
+      <div class="stat"><div class="k" id="countThisYear">0 <small>this year</small></div><div class="label">Recent Activity</div></div>
+      <div class="stat"><div class="k" id="topCategory">–</div><div class="label">Top Category</div></div>
+    </section>
+
+    <div class="chips" id="chips">
+      <span class="chip active" data-cat="all">All</span>
+      <span class="chip" data-cat="Academic">Academic</span>
+      <span class="chip" data-cat="Sports">Sports</span>
+      <span class="chip" data-cat="Cultural">Cultural</span>
+      <span class="chip" data-cat="Other">Other</span>
+    </div>
+
+    <div class="controls">
+      <div class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor" stroke-width="1.6"/></svg>
+        <input id="q" placeholder="Search by title, org, year, level…" />
+      </div>
+      <select class="select" id="sort">
+        <option value="year-desc">Sort: Year (new → old)</option>
+        <option value="year-asc">Sort: Year (old → new)</option>
+        <option value="title-asc">Sort: Title (A → Z)</option>
+        <option value="title-desc">Sort: Title (Z → A)</option>
+      </select>
+    </div>
+
+    <section class="grid" id="grid"></section>
+    <div class="empty" id="empty" style="display:none">No awards match your filters. Try clearing search or switching category.</div>
+  </div>
+
+  <!-- Modal: Add Award -->
+  <div class="modal-backdrop" id="backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal">
+      <h3>Add a new award</h3>
+      <div class="row">
+        <div class="input"><label>Title</label><input id="fTitle" placeholder="e.g., Inter‑College Hackathon Winner"/></div>
+        <div class="input"><label>Organization</label><input id="fOrg" placeholder="e.g., KPR College"/></div>
+        <div class="input"><label>Year</label><input id="fYear" type="number" min="2000" max="2100"/></div>
+        <div class="input"><label>Level</label>
+          <select id="fLevel">
+            <option>Institution</option>
+            <option>District</option>
+            <option>State</option>
+            <option>National</option>
+            <option>International</option>
+          </select>
+        </div>
+        <div class="input full"><label>Category</label>
+          <select id="fCategory">
+            <option>Academic</option>
+            <option>Sports</option>
+            <option>Cultural</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="input full"><label>Description (optional)</label><textarea id="fDesc" rows="3" placeholder="Short note about the achievement…"></textarea></div>
+      </div>
+      <div class="actions">
+        <button class="btn secondary" id="cancel">Cancel</button>
+        <button class="btn" id="save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Sample data ---
+    const awards = [
+      { id:1, title:"Inter‑College Hackathon – Winner", org:"KPR College", year:2025, level:"Institution", category:"Academic", desc:"Built a real‑time QR check‑in dashboard using Django & DRF.", icon:"💡" },
+      { id:2, title:"District Athletics – Silver", org:"Tiruppur Sports Assoc.", year:2024, level:"District", category:"Sports", desc:"400m relay, team event.", icon:"🥈" },
+      { id:3, title:"Paper Presentation – Best Paper", org:"TechNova Symposium", year:2024, level:"State", category:"Academic", desc:"Topic: Visitor management with RFID & QR.", icon:"📄" },
+      { id:4, title:"Cultural Fest – Group Dance", org:"Jai Saradha Fest", year:2023, level:"Institution", category:"Cultural", desc:"Fusion choreography (semi‑classical).", icon:"💃" },
+      { id:5, title:"CodeSprint – Finalist", org:"Open Source India", year:2025, level:"National", category:"Academic", desc:"DRF + React prototype for security monitoring.", icon:"🧩" },
+    ];
+
+    // --- State ---
+    let query = "";
+    let activeCat = "all";
+    let sortBy = "year-desc";
+
+    // --- Elements ---
+    const grid = document.getElementById('grid');
+    const empty = document.getElementById('empty');
+    const chips = document.getElementById('chips');
+    const q = document.getElementById('q');
+    const sort = document.getElementById('sort');
+    const countTotal = document.getElementById('countTotal');
+    const countThisYear = document.getElementById('countThisYear');
+    const topCategory = document.getElementById('topCategory');
+    const addBtn = document.getElementById('addBtn');
+    const printBtn = document.getElementById('printBtn');
+
+    const backdrop = document.getElementById('backdrop');
+    const saveBtn = document.getElementById('save');
+    const cancelBtn = document.getElementById('cancel');
+    const fTitle = document.getElementById('fTitle');
+    const fOrg = document.getElementById('fOrg');
+    const fYear = document.getElementById('fYear');
+    const fLevel = document.getElementById('fLevel');
+    const fCategory = document.getElementById('fCategory');
+    const fDesc = document.getElementById('fDesc');
+
+    // --- Rendering ---
+    function render(){
+      const year = new Date().getFullYear();
+      // filter
+      let list = awards.filter(a => {
+        const catOk = activeCat === 'all' || a.category === activeCat;
+        const txt = (a.title + ' ' + a.org + ' ' + a.level + ' ' + a.category + ' ' + a.year + ' ' + (a.desc||'')).toLowerCase();
+        const qok = txt.includes(query.toLowerCase());
+        return catOk && qok;
+      });
+      // sort
+      list.sort((a,b)=>{
+        switch(sortBy){
+          case 'year-asc': return a.year - b.year;
+          case 'title-asc': return a.title.localeCompare(b.title);
+          case 'title-desc': return b.title.localeCompare(a.title);
+          default: return b.year - a.year; // year-desc
+        }
+      });
+
+      // grid
+      grid.innerHTML = list.map(cardTemplate).join('');
+      empty.style.display = list.length ? 'none' : 'block';
+
+      // stats
+      countTotal.textContent = awards.length;
+      const thisYearCount = awards.filter(a=>a.year === year).length;
+      countThisYear.innerHTML = `${thisYearCount} <small>this year</small>`;
+      const bucket = awards.reduce((m,a)=>{m[a.category]=(m[a.category]||0)+1; return m;},{});
+      const top = Object.entries(bucket).sort((x,y)=>y[1]-x[1])[0];
+      topCategory.textContent = top ? `${top[0]} (${top[1]})` : '–';
+    }
+
+    function badgeFor(level){
+      const map = { International:'success', National:'brand', State:'brand', District:'warn', Institution:'brand' };
+      return map[level] || 'brand';
+    }
+
+    function cardTemplate(a){
+      return `
+        <article class="card" aria-label="Award card">
+          <div class="icon" title="${a.category}">${a.icon || '🏅'}</div>
+          <div>
+            <h3>${a.title}</h3>
+            <div class="meta">${a.org} • <strong>${a.year}</strong> • ${a.category}</div>
+            <div>
+              <span class="badge ${badgeFor(a.level)}">${a.level}</span>
+              ${a.desc ? `<span class="badge">${escapeHtml(a.desc)}</span>` : ''}
+            </div>
+          </div>
+        </article>`;
+    }
+
+    // --- Helpers ---
+    function escapeHtml(s){
+      return String(s).replace(/[&<>"']/g, (c)=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+    }
+
+    function openModal(){ backdrop.style.display='flex'; backdrop.setAttribute('aria-hidden','false'); fTitle.focus(); }
+    function closeModal(){ backdrop.style.display='none'; backdrop.setAttribute('aria-hidden','true'); }
+
+    // --- Events ---
+    chips.addEventListener('click', (e)=>{
+      const chip = e.target.closest('.chip'); if(!chip) return;
+      document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+      chip.classList.add('active');
+      activeCat = chip.dataset.cat;
+      render();
+    });
+
+    q.addEventListener('input', (e)=>{ query = e.target.value.trim(); render(); });
+    sort.addEventListener('change', (e)=>{ sortBy = e.target.value; render(); });
+
+    addBtn.addEventListener('click', openModal);
+    cancelBtn.addEventListener('click', closeModal);
+    backdrop.addEventListener('click', (e)=>{ if(e.target === backdrop) closeModal(); });
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeModal(); });
+
+    saveBtn.addEventListener('click', ()=>{
+      const title = fTitle.value.trim();
+      const org = fOrg.value.trim() || '—';
+      const year = parseInt(fYear.value, 10);
+      const level = fLevel.value;
+      const category = fCategory.value;
+      const desc = fDesc.value.trim();
+
+      if(!title || !year){
+        alert('Please fill Title and Year'); return;
+      }
+      awards.push({ id:Date.now(), title, org, year, level, category, desc, icon: iconFor(category) });
+      [fTitle,fOrg,fYear,fDesc].forEach(i=>i.value='');
+      closeModal();
+      render();
+    });
+
+    function iconFor(cat){
+      return { Academic:'🎓', Sports:'🏅', Cultural:'🎭', Other:'⭐' }[cat] || '🏆';
+    }
+
+    printBtn.addEventListener('click', ()=> window.print());
+
+    // init
+    render();
+  </script>
+</body>
+</html>
